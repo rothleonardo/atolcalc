@@ -1,0 +1,139 @@
+import { Theme } from "theme.slint";
+import { CalcKey } from "keypad.slint";
+
+export struct Choice {
+    id: string,
+    label: string,
+}
+
+// Translated names of the categories, by id.
+export global Names {
+    public pure function category(id: string) -> string {
+        return id == "length" ? @tr("Length")
+            : id == "mass" ? @tr("Mass")
+            : id == "volume" ? @tr("Volume")
+            : id == "area" ? @tr("Area")
+            : id == "temperature" ? @tr("Temperature")
+            : id == "time" ? @tr("Time")
+            : id == "speed" ? @tr("Speed")
+            : id == "data" ? @tr("Data")
+            : id == "energy" ? @tr("Energy")
+            : id == "power" ? @tr("Power")
+            : id == "pressure" ? @tr("Pressure")
+            : id == "angle" ? @tr("Angle")
+            : @tr("Currency");
+    }
+}
+
+// Category, units and, for currencies, where the rates come from.
+export component ConverterBar inherits VerticalLayout {
+    in property <string> category;
+    in property <string> from-label;
+    in property <string> to-label;
+    in property <string> rates-date;
+    // "", "loading" or "failed".
+    in property <string> rates-state;
+    callback open-picker(string);
+    callback swap();
+    callback update-rates();
+    spacing: 4px;
+
+    CalcKey {
+        label: Names.category(root.category) + " ▾";
+        soft: true;
+        text-size: 14px;
+        height: 30px;
+        clicked => { root.open-picker("category"); }
+    }
+    HorizontalLayout {
+        height: 32px;
+        spacing: 4px;
+        CalcKey {
+            label: root.from-label + " ▾";
+            text-size: 15px;
+            horizontal-stretch: 3;
+            clicked => { root.open-picker("from"); }
+        }
+        CalcKey {
+            label: "⇄";
+            name: @tr("Swap units");
+            soft: true;
+            horizontal-stretch: 1;
+            clicked => { root.swap(); }
+        }
+        CalcKey {
+            label: root.to-label + " ▾";
+            text-size: 15px;
+            horizontal-stretch: 3;
+            clicked => { root.open-picker("to"); }
+        }
+    }
+    if root.category == "currency": HorizontalLayout {
+        height: 28px;
+        spacing: 6px;
+        Text {
+            text: root.rates-state == "loading" ? @tr("Downloading rates…")
+                : root.rates-date == "" ? @tr("No rates: check your connection")
+                : root.rates-state == "failed" ? @tr("Offline. ECB rates of {}", root.rates-date)
+                : @tr("ECB rates of {}", root.rates-date);
+            color: root.rates-state == "failed" ? Theme.error : Theme.foreground-muted;
+            font-size: 12px;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        CalcKey {
+            label: "↻";
+            name: @tr("Update rates");
+            soft: true;
+            usable: root.rates-state != "loading";
+            width: 36px;
+            horizontal-stretch: 0;
+            text-size: 16px;
+            clicked => { root.update-rates(); }
+        }
+    }
+}
+
+// The list shown over the keypad while choosing.
+export component Picker inherits Flickable {
+    in property <[Choice]> options;
+    // The category names are translated here, units keep their symbols.
+    in property <bool> categories;
+    in property <int> current;
+    callback choose(string);
+
+    // Each row is 32px with 4px between: keep the highlighted one in view.
+    function reveal() {
+        if (root.current * 36px + self.content-y < 0px) {
+            self.content-y = -root.current * 36px;
+        } else if (root.current * 36px + 32px + self.content-y > self.height) {
+            self.content-y = self.height - root.current * 36px - 32px;
+        }
+    }
+    changed current => { root.reveal(); }
+    changed height => { root.reveal(); }
+    // `changed` does not fire on creation: reveal once the height is known.
+    Timer {
+        interval: 1ms;
+        running: true;
+        triggered => {
+            self.running = false;
+            root.reveal();
+        }
+    }
+
+    content-height: list.preferred-height;
+    list := VerticalLayout {
+        width: parent.width;
+        alignment: start;
+        spacing: 4px;
+        for option[i] in root.options: CalcKey {
+            label: root.categories ? Names.category(option.id) : option.label;
+            accent: i == root.current;
+            text-size: 14px;
+            height: 32px;
+            clicked => { root.choose(option.id); }
+        }
+    }
+}

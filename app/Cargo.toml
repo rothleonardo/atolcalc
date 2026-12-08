@@ -1,0 +1,28 @@
+[package]
+name = "atolcalc"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+atolcalc-core = { path = "../core" }
+directories = "6"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+ureq = "3.6"
+toml = "1"
+
+[dev-dependencies]
+tempfile = "3"
+i-slint-backend-testing = { version = "=1.19.1", features = ["renderer-software"] }
+# Encodes the README screenshots (see the `screenshots` test).
+png = "0.18"
+
+[dependencies.slint]
+version = "1.19"
+default-features = false
+features = ["std", "compat-1-2", "backend-winit-wayland", "renderer-femtovg"]
+
+[build-dependencies]
+slint-build = "1.19"

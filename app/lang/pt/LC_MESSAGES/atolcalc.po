@@ -1,0 +1,175 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt\n"
+
+msgid "Syntax error"
+msgstr "Erro de sintaxe"
+
+msgid "Incomplete expression"
+msgstr "Expressão incompleta"
+
+msgid "Unknown name: {}"
+msgstr "Nome desconhecido: {}"
+
+msgid "Reserved name: {}"
+msgstr "Nome reservado: {}"
+
+msgid "Division by zero"
+msgstr "Divisão por zero"
+
+msgid "Outside the function's domain"
+msgstr "Fora do domínio da função"
+
+msgid "Number too large"
+msgstr "Número grande demais"
+
+msgid "Scientific"
+msgstr "Científica"
+
+msgid "History"
+msgstr "Histórico"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "No calculations yet"
+msgstr "Nenhum cálculo ainda"
+
+msgid "Clear history"
+msgstr "Limpar histórico"
+
+msgid "Angle unit"
+msgstr "Unidade de ângulo"
+
+msgid "Significant digits"
+msgstr "Dígitos significativos"
+
+msgid "Notation"
+msgstr "Notação"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "Programmer"
+msgstr "Programador"
+
+msgid "Signed"
+msgstr "Com sinal"
+
+msgid "Converter"
+msgstr "Conversor"
+
+msgid "Length"
+msgstr "Comprimento"
+
+msgid "Mass"
+msgstr "Massa"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Area"
+msgstr "Área"
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid "Time"
+msgstr "Tempo"
+
+msgid "Speed"
+msgstr "Velocidade"
+
+msgid "Data"
+msgstr "Dados"
+
+msgid "Energy"
+msgstr "Energia"
+
+msgid "Power"
+msgstr "Potência"
+
+msgid "Pressure"
+msgstr "Pressão"
+
+msgid "Angle"
+msgstr "Ângulo"
+
+msgid "Currency"
+msgstr "Moedas"
+
+msgid "Downloading rates…"
+msgstr "Baixando cotações…"
+
+msgid "No rates: check your connection"
+msgstr "Sem cotação: verifique a conexão"
+
+msgid "Offline. ECB rates of {}"
+msgstr "Sem conexão. Cotação do BCE de {}"
+
+msgid "ECB rates of {}"
+msgstr "Cotação do BCE de {}"
+
+msgid "Update rates"
+msgstr "Atualizar cotações"
+
+msgid "Swap units"
+msgstr "Inverter unidades"
+
+msgid "Keyboard shortcuts"
+msgstr "Atalhos do teclado"
+
+msgid "General"
+msgstr "Geral"
+
+msgid "Calculate"
+msgstr "Calcular"
+
+msgid "Close what is open, or clear"
+msgstr "Fechar o que está aberto, ou limpar"
+
+msgid "Copy the result or the selection"
+msgstr "Copiar o resultado ou a seleção"
+
+msgid "Paste"
+msgstr "Colar"
+
+msgid "Scientific keys"
+msgstr "Teclas científicas"
+
+msgid "Programmer mode"
+msgstr "Modo programador"
+
+msgid "Converter mode"
+msgstr "Modo conversor"
+
+msgid "In the converter"
+msgstr "No conversor"
+
+msgid "Choose the category"
+msgstr "Escolher a categoria"
+
+msgid "Choose the unit to convert from"
+msgstr "Escolher a unidade de origem"
+
+msgid "Choose the unit to convert to"
+msgstr "Escolher a unidade de destino"
+
+msgid "Move in an open list"
+msgstr "Andar na lista aberta"
+
+msgid "Swap the units"
+msgstr "Inverter as unidades"
+
+msgid "Back"
+msgstr "Voltar"

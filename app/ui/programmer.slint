@@ -1,0 +1,219 @@
+import { Theme } from "theme.slint";
+import { CalcKey } from "keypad.slint";
+
+// The value in the four bases. Clicking a row makes it the input base.
+export component BaseRows inherits VerticalLayout {
+    in property <[string]> rows;
+    in property <int> base;
+    in property <string> character;
+    callback set-base(int);
+
+    for item[i] in [
+        { name: "HEX", radix: 16 }, { name: "DEC", radix: 10 },
+        { name: "OCT", radix: 8 }, { name: "BIN", radix: 2 },
+    ]: Rectangle {
+        border-radius: 4px;
+        background: root.base == item.radix ? Theme.surface-container : transparent;
+        accessible-role: button;
+        accessible-label: item.name;
+        accessible-action-default => { root.set-base(item.radix); }
+        TouchArea {
+            clicked => { root.set-base(item.radix); }
+        }
+        HorizontalLayout {
+            padding-left: 4px;
+            padding-right: 4px;
+            spacing: 8px;
+            Text {
+                text: item.name;
+                width: 30px;
+                color: root.base == item.radix ? Theme.primary : Theme.foreground-muted;
+                font-size: 12px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.rows[i];
+                color: Theme.foreground;
+                font-size: i == 3 ? 12px : 15px;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                wrap: word-wrap;
+                horizontal-stretch: 1;
+            }
+        }
+    }
+    Text {
+        text: root.character == "" ? " " : "'" + root.character + "'";
+        color: Theme.foreground-muted;
+        font-size: 12px;
+        horizontal-alignment: right;
+    }
+}
+
+component Bit inherits Rectangle {
+    in property <int> number;
+    in property <bool> on;
+    callback flip();
+
+    horizontal-stretch: 1;
+    preferred-width: 10px;
+    min-height: 22px;
+    border-radius: 3px;
+    background: root.on ? Theme.primary : area.has-hover ? Theme.surface-container.brighter(15%) : Theme.surface-container;
+    accessible-role: button;
+    accessible-label: "bit " + root.number;
+    accessible-action-default => { root.flip(); }
+    area := TouchArea {
+        clicked => { root.flip(); }
+    }
+    Text {
+        text: root.on ? "1" : "0";
+        color: root.on ? Theme.on-accent : Theme.foreground-muted;
+        font-size: 12px;
+    }
+}
+
+// Rows of 16 bits, highest first, in groups of four.
+component BitPad inherits VerticalLayout {
+    in property <[bool]> bits;
+    in property <int> word-bits;
+    callback flip(int);
+    spacing: 4px;
+    alignment: start;
+
+    for r in max(1, root.word-bits / 16): VerticalLayout {
+        property <int> top: root.word-bits - 1 - r * 16;
+        spacing: 2px;
+        HorizontalLayout {
+            spacing: 6px;
+            for g in min(4, root.word-bits / 4): HorizontalLayout {
+                spacing: 1px;
+                for k in 4: Bit {
+                    number: top - g * 4 - k;
+                    on: root.bits[self.number];
+                    height: 30px;
+                    flip => { root.flip(self.number); }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            for g in min(4, root.word-bits / 4): Text {
+                text: top - g * 4;
+                color: Theme.foreground-muted;
+                font-size: 10px;
+                horizontal-stretch: 1;
+                preferred-width: 10px;
+            }
+        }
+    }
+}
+
+component Digit inherits CalcKey {
+    in property <int> value;
+    in property <int> base;
+    usable: root.value < root.base;
+    text-size: 17px;
+}
+
+component Op inherits CalcKey {
+    soft: true;
+    text-size: 14px;
+}
+
+export component ProgrammerPad inherits VerticalLayout {
+    in property <int> base;
+    in property <int> word-bits;
+    in property <bool> signed;
+    in property <[bool]> bits;
+    in-out property <bool> bits-open;
+    // "clear", "back", "=" or the text to insert.
+    callback press(string);
+    callback set-word(int);
+    callback set-signed(bool);
+    callback flip(int);
+    spacing: 4px;
+
+    HorizontalLayout {
+        spacing: 4px;
+        vertical-stretch: 0;
+        height: 28px;
+        for size in [8, 16, 32, 64]: Op {
+            label: size;
+            accent: root.word-bits == size;
+            clicked => { root.set-word(size); }
+        }
+        Op {
+            label: @tr("Signed");
+            accent: root.signed;
+            horizontal-stretch: 2;
+            clicked => { root.set-signed(!root.signed); }
+        }
+        Op {
+            label: "Bits";
+            accent: root.bits-open;
+            clicked => { root.bits-open = !root.bits-open; }
+        }
+    }
+
+    if root.bits-open: BitPad {
+        bits: root.bits;
+        word-bits: root.word-bits;
+        vertical-stretch: 1;
+        flip(bit) => { root.flip(bit); }
+    }
+
+    if !root.bits-open: VerticalLayout {
+        spacing: 4px;
+        vertical-stretch: 1;
+
+        HorizontalLayout {
+            spacing: 4px;
+            for op in ["and", "or", "xor", "not", "<<", ">>"]: Op {
+                label: op;
+                clicked => { root.press(op == "<<" || op == ">>" ? op : " " + op + " "); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            Digit { label: "A"; value: 10; base: root.base; clicked => { root.press("A"); } }
+            for d in [7, 8, 9]: Digit { label: d; value: d; base: root.base; clicked => { root.press(d); } }
+            Op { label: "÷"; clicked => { root.press("÷"); } }
+            Op { label: "AC"; clicked => { root.press("clear"); } }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            Digit { label: "B"; value: 11; base: root.base; clicked => { root.press("B"); } }
+            for d in [4, 5, 6]: Digit { label: d; value: d; base: root.base; clicked => { root.press(d); } }
+            Op { label: "×"; clicked => { root.press("×"); } }
+            Op { label: "⌫"; clicked => { root.press("back"); } }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            Digit { label: "C"; value: 12; base: root.base; clicked => { root.press("C"); } }
+            for d in [1, 2, 3]: Digit { label: d; value: d; base: root.base; clicked => { root.press(d); } }
+            Op { label: "−"; clicked => { root.press("−"); } }
+            Op { label: "("; clicked => { root.press("("); } }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            for item in [{ name: "D", value: 13 }, { name: "E", value: 14 }, { name: "F", value: 15 }]: Digit {
+                label: item.name;
+                value: item.value;
+                base: root.base;
+                clicked => { root.press(item.name); }
+            }
+            Digit { label: "0"; value: 0; base: root.base; clicked => { root.press("0"); } }
+            Op { label: "+"; clicked => { root.press("+"); } }
+            Op { label: ")"; clicked => { root.press(")"); } }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            Op { label: "mod"; clicked => { root.press(" mod "); } }
+            Op { label: "' '"; clicked => { root.press("'"); } }
+            Op { label: "ans"; clicked => { root.press("ans"); } }
+            CalcKey { label: "="; accent: true; horizontal-stretch: 3; clicked => { root.press("="); } }
+        }
+    }
+}

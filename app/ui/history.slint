@@ -1,0 +1,66 @@
+import { Theme } from "theme.slint";
+import { CalcKey } from "keypad.slint";
+
+export struct HistoryRow {
+    expr: string,
+    result: string,
+}
+
+export component HistoryPanel inherits VerticalLayout {
+    in property <[HistoryRow]> rows;
+    // The index of the chosen row.
+    callback pick(int);
+    callback clear();
+    spacing: 6px;
+
+    Flickable {
+        vertical-stretch: 1;
+        content-height: list.preferred-height;
+        list := VerticalLayout {
+            width: parent.width;
+            alignment: start;
+            spacing: 4px;
+            for row[i] in root.rows: Rectangle {
+                height: 52px;
+                border-radius: 8px;
+                background: area.has-hover ? Theme.surface-container : Theme.surface;
+                accessible-role: button;
+                accessible-label: row.expr + " = " + row.result;
+                accessible-action-default => { root.pick(i); }
+                area := TouchArea {
+                    clicked => { root.pick(i); }
+                }
+                VerticalLayout {
+                    padding: 8px;
+                    Text {
+                        text: row.expr;
+                        color: Theme.foreground-muted;
+                        font-size: 12px;
+                        horizontal-alignment: right;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: row.result;
+                        color: Theme.foreground;
+                        font-size: 18px;
+                        horizontal-alignment: right;
+                        overflow: elide;
+                    }
+                }
+            }
+            if root.rows.length == 0: Text {
+                text: @tr("No calculations yet");
+                color: Theme.foreground-muted;
+                horizontal-alignment: center;
+            }
+        }
+    }
+    CalcKey {
+        label: @tr("Clear history");
+        soft: true;
+        text-size: 14px;
+        height: 32px;
+        vertical-stretch: 0;
+        clicked => { root.clear(); }
+    }
+}

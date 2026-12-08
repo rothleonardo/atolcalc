@@ -1,0 +1,77 @@
+import { Theme } from "theme.slint";
+import { CalcKey } from "keypad.slint";
+
+component Title inherits Text {
+    color: Theme.foreground-muted;
+    font-size: 13px;
+}
+
+component Choice inherits HorizontalLayout {
+    in property <[string]> options;
+    in property <int> selected;
+    callback choose(int);
+    spacing: 4px;
+    height: 32px;
+
+    for option[i] in root.options: CalcKey {
+        label: option;
+        accent: root.selected == i;
+        soft: true;
+        text-size: 13px;
+        clicked => { root.choose(i); }
+    }
+}
+
+export component SettingsPanel inherits VerticalLayout {
+    in property <int> angle;
+    in property <int> digits;
+    in property <bool> scientific-notation;
+    // 0 automatic, 1 light, 2 dark.
+    in property <int> theme;
+    callback set-angle(int);
+    callback set-digits(int);
+    callback set-notation(bool);
+    callback set-theme(int);
+    callback help();
+    spacing: 6px;
+    alignment: start;
+
+    Title { text: @tr("Angle unit"); }
+    Choice {
+        options: ["DEG", "RAD", "GRAD"];
+        selected: root.angle;
+        choose(i) => { root.set-angle(i); }
+    }
+    Title { text: @tr("Significant digits"); }
+    HorizontalLayout {
+        height: 32px;
+        spacing: 4px;
+        CalcKey { label: "−"; soft: true; clicked => { root.set-digits(root.digits - 1); } }
+        Text {
+            text: root.digits;
+            color: Theme.foreground;
+            font-size: 18px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        CalcKey { label: "+"; soft: true; clicked => { root.set-digits(root.digits + 1); } }
+    }
+    Title { text: @tr("Notation"); }
+    Choice {
+        options: [@tr("Automatic"), @tr("Scientific")];
+        selected: root.scientific-notation ? 1 : 0;
+        choose(i) => { root.set-notation(i == 1); }
+    }
+    Title { text: @tr("Theme"); }
+    Choice {
+        options: [@tr("Automatic"), @tr("Light"), @tr("Dark")];
+        selected: root.theme;
+        choose(i) => { root.set-theme(i); }
+    }
+    CalcKey {
+        label: @tr("Keyboard shortcuts");
+        text-size: 13px;
+        height: 30px;
+        clicked => { root.help(); }
+    }
+}

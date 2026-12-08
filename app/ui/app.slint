@@ -1,0 +1,412 @@
+import { Theme } from "theme.slint";
+import { CalcKey, Keypad, SciencePad } from "keypad.slint";
+import { HistoryPanel, HistoryRow } from "history.slint";
+import { SettingsPanel } from "settings.slint";
+import { HelpPanel } from "help.slint";
+import { BaseRows, ProgrammerPad } from "programmer.slint";
+import { Choice, ConverterBar, Picker } from "converter.slint";
+export { Theme }
+
+export component AppWindow inherits Window {
+    in-out property <string> expression <=> input.text;
+    in property <string> result;
+    // "", or which message to show.
+    in property <string> error;
+    in property <string> error-detail;
+    in property <string> decimal: ".";
+    out property <int> cursor: input.cursor-position-byte-offset;
+    out property <int> anchor: input.anchor-position-byte-offset;
+
+    in-out property <bool> scientific-open;
+    // "", "history", "settings" or "help".
+    in-out property <string> panel;
+    in property <[HistoryRow]> history;
+    in property <int> angle;
+    in property <int> digits: 12;
+    in property <bool> scientific-notation;
+    in property <int> theme-choice;
+    // Below this width the panels cover the keypad instead of sitting beside it.
+    property <bool> wide: root.width >= 640px;
+
+    in property <bool> programmer;
+    in property <int> base: 10;
+    in property <int> word-bits: 64;
+    in property <bool> signed: true;
+    in property <[string]> rows: ["", "", "", ""];
+    in property <string> character;
+    in property <[bool]> bits;
+    in-out property <bool> bits-open;
+
+    in property <bool> converter;
+    in property <string> category: "length";
+    in property <string> from-label;
+    in property <string> to-label;
+    in property <string> rates-date;
+    in property <string> rates-state;
+    // "", "category", "from" or "to".
+    in-out property <string> picker;
+    in property <[Choice]> options;
+    // The item highlighted for the keyboard.
+    in-out property <int> picker-index;
+
+    callback toggle-converter();
+    callback open-picker(string);
+    callback choose(string);
+    callback swap();
+    callback update-rates();
+    callback rates-arrived();
+    callback toggle-mode();
+    callback set-base(int);
+    callback set-word(int);
+    callback set-signed(bool);
+    callback flip(int);
+    callback memory(string);
+    callback pick(int);
+    callback clear-history();
+    callback set-angle(int);
+    callback set-digits(int);
+    callback set-notation(bool);
+    callback set-theme(int);
+    callback edited();
+    callback commit();
+    callback press(string);
+
+    public function set-cursor(position: int) {
+        input.set-selection-offsets(position, position);
+        input.focus();
+    }
+
+    // Back to the calculator from the programmer or converter modes.
+    function leave-modes() {
+        if (root.programmer) {
+            root.toggle-mode();
+        }
+        if (root.converter) {
+            root.toggle-converter();
+        }
+    }
+    function toggle(name: string) {
+        root.picker = "";
+        root.panel = root.panel == name ? "" : name;
+        if (!root.wide && root.panel != "") {
+            root.scientific-open = false;
+        }
+    }
+    function toggle-scientific() {
+        root.scientific-open = !root.scientific-open;
+        if (!root.wide && root.scientific-open) {
+            root.panel = "";
+        }
+    }
+    // In a narrow window the function pad closes after one use.
+    function science-used() {
+        if (!root.wide) {
+            root.scientific-open = false;
+        }
+    }
+
+    function copy-result() {
+        clipboard.text = root.result;
+        clipboard.select-all();
+        clipboard.copy();
+    }
+
+    title: "atolcalc";
+    background: Theme.background;
+    min-width: 320px;
+    min-height: 480px;
+    preferred-width: 360px;
+    preferred-height: 560px;
+    forward-focus: input;
+
+    // Only used to put the result on the clipboard.
+    clipboard := TextInput {
+        visible: false;
+        width: 0px;
+        height: 0px;
+    }
+
+    FocusScope {
+        capture-key-pressed(event) => {
+            // With a list open, the keyboard moves in the list.
+            if (root.picker != "" && !event.modifiers.control && event.text != Key.Escape) {
+                if (event.text == Key.UpArrow) {
+                    root.picker-index = max(0, root.picker-index - 1);
+                } else if (event.text == Key.DownArrow) {
+                    root.picker-index = min(root.options.length - 1, root.picker-index + 1);
+                } else if (event.text == Key.Return) {
+                    root.choose(root.options[root.picker-index].id);
+                }
+                return accept;
+            }
+            if (root.converter && event.modifiers.control) {
+                if (event.text == "k") {
+                    root.open-picker("category");
+                    return accept;
+                }
+                if (event.text == "f") {
+                    root.open-picker("from");
+                    return accept;
+                }
+                if (event.text == "t") {
+                    root.open-picker("to");
+                    return accept;
+                }
+                if (event.text == "i") {
+                    root.swap();
+                    return accept;
+                }
+            }
+            if (event.modifiers.control && event.text == "h") {
+                root.toggle("history");
+                return accept;
+            }
+            if (event.modifiers.control && event.text == "p") {
+                root.toggle-mode();
+                return accept;
+            }
+            if (event.modifiers.control && event.text == "u") {
+                root.toggle-converter();
+                return accept;
+            }
+            if (event.modifiers.control && event.text == "e") {
+                root.leave-modes();
+                root.toggle-scientific();
+                return accept;
+            }
+            if (event.modifiers.control && event.text == ",") {
+                root.toggle("settings");
+                return accept;
+            }
+            if (event.text == Key.Escape) {
+                // Close what is open before clearing the expression.
+                if (root.picker != "") {
+                    root.picker = "";
+                } else if (root.panel != "") {
+                    root.panel = "";
+                } else if (root.scientific-open) {
+                    root.scientific-open = false;
+                } else {
+                    root.press("clear");
+                }
+                return accept;
+            }
+            if (event.text == Key.Return) {
+                root.commit();
+                return accept;
+            }
+            if (event.modifiers.control && event.text == "c" && root.cursor == root.anchor) {
+                root.copy-result();
+                return accept;
+            }
+            reject
+        }
+
+        VerticalLayout {
+            // Placed by hand: the window must not take its width from the
+            // layout, which depends on `wide`, which depends on the width.
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            padding: 10px;
+            spacing: 10px;
+
+            HorizontalLayout {
+                height: 28px;
+                spacing: 6px;
+                CalcKey {
+                    label: @tr("Scientific");
+                    accent: root.scientific-open;
+                    soft: true;
+                    text-size: 12px;
+                    clicked => {
+                        root.leave-modes();
+                        root.toggle-scientific();
+                    }
+                }
+                CalcKey {
+                    label: @tr("Programmer");
+                    accent: root.programmer;
+                    soft: true;
+                    text-size: 12px;
+                    clicked => { root.toggle-mode(); }
+                }
+                CalcKey {
+                    label: @tr("Converter");
+                    accent: root.converter;
+                    soft: true;
+                    text-size: 12px;
+                    clicked => { root.toggle-converter(); }
+                }
+                CalcKey {
+                    label: "↺";
+                    name: @tr("History");
+                    width: 32px;
+                    horizontal-stretch: 0;
+                    accent: root.panel == "history";
+                    soft: true;
+                    text-size: 16px;
+                    clicked => { root.toggle("history"); }
+                }
+                CalcKey {
+                    label: "";
+                    name: @tr("Settings");
+                    width: 32px;
+                    horizontal-stretch: 0;
+                    accent: root.panel == "settings" || root.panel == "help";
+                    soft: true;
+                    clicked => { root.toggle("settings"); }
+                    // The nf-cod-settings glyph as a path, so it needs no icon font.
+                    Path {
+                        width: 16px;
+                        height: 16px;
+                        viewbox-width: 24;
+                        viewbox-height: 24;
+                        commands: "M8.05 14.97Q9.33 14.97 10.44 15.83Q11.56 16.69 11.88 17.97H22.92Q23.33 17.97 23.67 18.28Q24 18.6 24 18.97Q24 19.34 23.73 19.61Q23.46 19.88 23.14 19.98H11.88Q11.56 21.25 10.44 22.1Q9.33 22.94 7.99 22.94Q6.65 22.94 5.53 22.1Q4.41 21.25 4.09 19.98H1.03Q0.62 19.98 0.28 19.7Q-0.05 19.43 0.01 19.02Q0.07 18.6 0.28 18.33Q0.49 18.06 0.81 17.97H4.09Q4.41 16.69 5.53 15.83Q6.65 14.97 7.92 14.97ZM8.05 17.01Q7.19 17.01 6.6 17.58Q6.01 18.16 6.01 18.95Q6.01 19.75 6.6 20.34Q7.19 20.93 7.99 20.93Q8.78 20.93 9.37 20.34Q9.96 19.75 9.96 18.95Q9.96 18.16 9.37 17.58Q8.78 17.01 7.92 17.01ZM16.02 1.06Q17.3 1.06 18.42 1.9Q19.53 2.75 19.85 4.02H22.92Q23.33 4.02 23.67 4.3Q24 4.57 24 4.98Q24 5.4 23.73 5.67Q23.46 5.94 23.14 6.03H19.85Q19.53 7.31 18.42 8.17Q17.3 9.03 15.96 9.03Q14.62 9.03 13.5 8.17Q12.39 7.31 12.07 6.03H1.03Q0.62 6.03 0.35 5.72Q0.07 5.4 0.07 5.03Q0.07 4.66 0.28 4.39Q0.49 4.12 0.81 4.02H12.07Q12.39 2.75 13.52 1.9Q14.65 1.06 16.02 1.06ZM16.02 3.07Q15.16 3.07 14.57 3.66Q13.98 4.25 13.98 5.05Q13.98 5.84 14.57 6.42Q15.16 6.99 15.96 6.99Q16.76 6.99 17.35 6.42Q17.94 5.84 17.94 5.05Q17.94 4.25 17.35 3.66Q16.76 3.07 15.9 3.07Z";
+                        fill: parent.accent ? Theme.on-accent : Theme.foreground;
+                    }
+                }
+            }
+
+            Rectangle {
+                background: Theme.surface;
+                border-radius: 12px;
+                min-height: root.programmer ? 150px : 120px;
+                vertical-stretch: 0;
+
+                VerticalLayout {
+                    padding: root.programmer ? 8px : 14px;
+                    spacing: root.programmer ? 2px : 8px;
+                    alignment: end;
+
+                    Rectangle {
+                        height: 34px;
+                        clip: true;
+                        input := TextInput {
+                            width: max(parent.width, self.preferred-width);
+                            height: parent.height;
+                            single-line: true;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                            color: Theme.foreground-muted;
+                            selection-background-color: Theme.primary;
+                            selection-foreground-color: Theme.on-accent;
+                            font-size: 22px;
+                            accessible-role: text-input;
+                            edited => { root.edited(); }
+                            // Keep the cursor in view in long expressions.
+                            cursor-position-changed(position) => {
+                                if (position.x + self.x < 2px) {
+                                    self.x = 2px - position.x;
+                                } else if (position.x + self.x > parent.width - 2px) {
+                                    self.x = parent.width - position.x - 2px;
+                                }
+                            }
+                        }
+                    }
+                    if root.programmer && root.error == "": BaseRows {
+                        rows: root.rows;
+                        base: root.base;
+                        character: root.character;
+                        set-base(radix) => { root.set-base(radix); }
+                    }
+                    if !root.programmer || root.error != "": Text {
+                        text: root.error == "" ? root.result
+                            : root.error == "syntax" ? @tr("Syntax error")
+                            : root.error == "incomplete" ? @tr("Incomplete expression")
+                            : root.error == "unknown" ? @tr("Unknown name: {}", root.error-detail)
+                            : root.error == "reserved" ? @tr("Reserved name: {}", root.error-detail)
+                            : root.error == "div0" ? @tr("Division by zero")
+                            : root.error == "domain" ? @tr("Outside the function's domain")
+                            : @tr("Number too large");
+                        color: root.error == "" ? Theme.foreground : Theme.error;
+                        font-size: root.error != "" ? 16px : self.text.character-count > 14 ? 22px : 34px;
+                        font-weight: 600;
+                        wrap: char-wrap;
+                        horizontal-alignment: right;
+                        min-height: 44px;
+                    }
+                }
+            }
+
+            if root.converter && (root.wide || root.panel == ""): ConverterBar {
+                category: root.category;
+                from-label: root.from-label;
+                to-label: root.to-label;
+                rates-date: root.rates-date;
+                rates-state: root.rates-state;
+                open-picker(which) => { root.open-picker(which); }
+                swap => { root.swap(); }
+                update-rates => { root.update-rates(); }
+            }
+
+            HorizontalLayout {
+                vertical-stretch: 1;
+                spacing: 10px;
+
+                if root.picker != "": Picker {
+                    options: root.options;
+                    categories: root.picker == "category";
+                    current: root.picker-index;
+                    horizontal-stretch: 2;
+                    choose(id) => { root.choose(id); }
+                }
+
+                if root.scientific-open: SciencePad {
+                    angle: root.angle;
+                    horizontal-stretch: 3;
+                    press(text) => { root.press(text); root.science-used(); }
+                    memory(op) => { root.memory(op); root.science-used(); }
+                    set-angle(unit) => { root.set-angle(unit); }
+                }
+                if root.programmer && (root.wide || root.panel == ""): ProgrammerPad {
+                    base: root.base;
+                    word-bits: root.word-bits;
+                    signed: root.signed;
+                    bits: root.bits;
+                    bits-open <=> root.bits-open;
+                    horizontal-stretch: 2;
+                    press(key) => { root.press(key); }
+                    set-word(size) => { root.set-word(size); }
+                    set-signed(on) => { root.set-signed(on); }
+                    flip(bit) => { root.flip(bit); }
+                }
+                if !root.programmer && root.picker == "" && (root.wide || (!root.scientific-open && root.panel == "")): Keypad {
+                    decimal: root.decimal;
+                    horizontal-stretch: 2;
+                    press(key) => { root.press(key); }
+                }
+                if root.panel == "history": HistoryPanel {
+                    rows: root.history;
+                    min-width: root.wide ? 180px : 0px;
+                    horizontal-stretch: 1;
+                    pick(index) => {
+                        root.pick(index);
+                        if (!root.wide) {
+                            root.panel = "";
+                        }
+                    }
+                    clear => { root.clear-history(); }
+                }
+                if root.panel == "settings": SettingsPanel {
+                    angle: root.angle;
+                    digits: root.digits;
+                    scientific-notation: root.scientific-notation;
+                    theme: root.theme-choice;
+                    horizontal-stretch: 1;
+                    set-angle(unit) => { root.set-angle(unit); }
+                    set-digits(count) => { root.set-digits(count); }
+                    set-notation(on) => { root.set-notation(on); }
+                    set-theme(choice) => { root.set-theme(choice); }
+                    help => { root.panel = "help"; }
+                }
+                if root.panel == "help": HelpPanel {
+                    horizontal-stretch: 1;
+                    min-width: root.wide ? 230px : 0px;
+                    back => { root.panel = "settings"; }
+                }
+            }
+        }
+    }
+}

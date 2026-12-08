@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=atolcalc
+GenericName=Calculator
+GenericName[pt_BR]=Calculadora
+Comment=Scientific calculator for Wayland
+Comment[pt_BR]=Calculadora científica para Wayland
+Exec=atolcalc
+Icon=accessories-calculator
+Categories=Utility;Calculator;
+Terminal=false
+StartupWMClass=atolcalc

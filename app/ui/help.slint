@@ -1,0 +1,71 @@
+import { Theme } from "theme.slint";
+import { CalcKey } from "keypad.slint";
+
+component Heading inherits Text {
+    color: Theme.foreground-muted;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+component Shortcut inherits HorizontalLayout {
+    in property <string> keys;
+    in property <string> action;
+    spacing: 8px;
+
+    Text {
+        text: root.keys;
+        accessible-label: root.keys;
+        width: 62px;
+        color: Theme.primary;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    Text {
+        text: root.action;
+        color: Theme.foreground;
+        font-size: 13px;
+        wrap: word-wrap;
+        horizontal-stretch: 1;
+    }
+}
+
+export component HelpPanel inherits VerticalLayout {
+    callback back();
+    spacing: 6px;
+
+    Flickable {
+        vertical-stretch: 1;
+        min-height: 0px;
+        content-height: list.preferred-height;
+        list := VerticalLayout {
+            width: parent.width;
+            alignment: start;
+            spacing: 5px;
+
+            Heading { text: @tr("General"); }
+            Shortcut { keys: "Enter"; action: @tr("Calculate"); }
+            Shortcut { keys: "Esc"; action: @tr("Close what is open, or clear"); }
+            Shortcut { keys: "Ctrl+C"; action: @tr("Copy the result or the selection"); }
+            Shortcut { keys: "Ctrl+V"; action: @tr("Paste"); }
+            Shortcut { keys: "Ctrl+E"; action: @tr("Scientific keys"); }
+            Shortcut { keys: "Ctrl+P"; action: @tr("Programmer mode"); }
+            Shortcut { keys: "Ctrl+U"; action: @tr("Converter mode"); }
+            Shortcut { keys: "Ctrl+H"; action: @tr("History"); }
+            Shortcut { keys: "Ctrl+,"; action: @tr("Settings"); }
+            Heading { text: @tr("In the converter"); }
+            Shortcut { keys: "Ctrl+K"; action: @tr("Choose the category"); }
+            Shortcut { keys: "Ctrl+F"; action: @tr("Choose the unit to convert from"); }
+            Shortcut { keys: "Ctrl+T"; action: @tr("Choose the unit to convert to"); }
+            Shortcut { keys: "↑ ↓"; action: @tr("Move in an open list"); }
+            Shortcut { keys: "Ctrl+I"; action: @tr("Swap the units"); }
+        }
+    }
+    CalcKey {
+        label: @tr("Back");
+        soft: true;
+        text-size: 14px;
+        height: 30px;
+        vertical-stretch: 0;
+        clicked => { root.back(); }
+    }
+}

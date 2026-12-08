@@ -1,0 +1,136 @@
+import { Theme } from "theme.slint";
+
+export component CalcKey inherits Rectangle {
+    in property <string> label;
+    // What screen readers say, when the label is only a symbol.
+    in property <string> name: root.label;
+    in property <bool> accent;
+    in property <bool> soft;
+    in property <bool> usable: true;
+    in property <length> text-size: 20px;
+    callback clicked <=> area.clicked;
+
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-enabled: root.usable;
+    accessible-action-default => {
+        if (root.usable) {
+            area.clicked();
+        }
+    }
+    opacity: root.usable ? 1 : 0.3;
+    horizontal-stretch: 1;
+    vertical-stretch: 1;
+    min-height: 28px;
+    preferred-width: 40px;
+    border-radius: 10px;
+    background: area.pressed ? (accent ? Theme.primary.darker(20%) : Theme.surface-container.brighter(25%))
+        : area.has-hover ? (accent ? Theme.primary.brighter(10%) : Theme.surface-container.brighter(12%))
+        : accent ? Theme.primary : soft ? Theme.surface : Theme.surface-container;
+
+    area := TouchArea {
+        enabled: root.usable;
+    }
+    Text {
+        text: root.label;
+        color: root.accent ? Theme.on-accent : Theme.foreground;
+        font-size: root.text-size;
+    }
+}
+
+export component Keypad inherits VerticalLayout {
+    in property <string> decimal;
+    // "clear", "back", "=" or the text to insert.
+    callback press(string);
+    spacing: 6px;
+
+    HorizontalLayout {
+        spacing: 6px;
+        for key in ["C", "(", ")", "%", "÷"]: CalcKey {
+            label: key;
+            soft: true;
+            clicked => { root.press(key == "C" ? "clear" : key); }
+        }
+    }
+    for row in [["7", "8", "9", "×"], ["4", "5", "6", "−"], ["1", "2", "3", "+"]]: HorizontalLayout {
+        spacing: 6px;
+        for key[i] in row: CalcKey {
+            label: key;
+            soft: i == 3;
+            clicked => { root.press(key); }
+        }
+    }
+    HorizontalLayout {
+        spacing: 6px;
+        CalcKey { label: "0"; clicked => { root.press("0"); } }
+        CalcKey { label: root.decimal; clicked => { root.press(root.decimal); } }
+        CalcKey { label: "⌫"; clicked => { root.press("back"); } }
+        CalcKey { label: "="; accent: true; clicked => { root.press("="); } }
+    }
+}
+
+// Functions, constants, memory and angle unit.
+export component SciencePad inherits VerticalLayout {
+    // 0 degrees, 1 radians, 2 gradians.
+    in property <int> angle;
+    callback press(string);
+    callback memory(string);
+    callback set-angle(int);
+    spacing: 4px;
+
+    HorizontalLayout {
+        spacing: 4px;
+        for unit[i] in ["DEG", "RAD", "GRAD"]: CalcKey {
+            label: unit;
+            accent: root.angle == i;
+            soft: true;
+            text-size: 13px;
+            clicked => { root.set-angle(i); }
+        }
+    }
+    HorizontalLayout {
+        spacing: 4px;
+        for key in ["MC", "MR", "M+", "M−"]: CalcKey {
+            label: key;
+            soft: true;
+            text-size: 13px;
+            clicked => { root.memory(key); }
+        }
+    }
+    for row in [
+        ["sin", "cos", "tan", "asin", "acos", "atan"],
+        ["sinh", "cosh", "tanh", "asinh", "acosh", "atanh"],
+        ["ln", "log", "log2", "logb", "exp", "abs"],
+        ["sqrt", "cbrt", "root", "round", "floor", "ceil"],
+    ]: HorizontalLayout {
+        spacing: 4px;
+        for name in row: CalcKey {
+            label: name;
+            text-size: 13px;
+            clicked => { root.press(name + "("); }
+        }
+    }
+    HorizontalLayout {
+        spacing: 4px;
+        for item in [
+            { label: "^", text: "^" }, { label: "!", text: "!" }, { label: "mod", text: " mod " },
+            { label: ";", text: ";" }, { label: "ans", text: "ans" },
+        ]: CalcKey {
+            label: item.label;
+            soft: true;
+            text-size: 13px;
+            clicked => { root.press(item.text); }
+        }
+    }
+    for row in [
+        ["pi", "e", "tau", "phi", "c", "h", "G"],
+        ["g0", "qe", "NA", "kB", "me", "mp", "R"],
+    ]: HorizontalLayout {
+        spacing: 4px;
+        for name in row: CalcKey {
+            label: name;
+            text-size: 13px;
+            clicked => { root.press(name); }
+        }
+    }
+}
