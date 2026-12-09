@@ -39,7 +39,32 @@ Wayland compositor and needs nothing from GNOME, KDE or Atol.
 
 ## Install
 
-atolcalc is built from source. You need:
+### Download a release
+
+Each [release](https://github.com/leonardorothh/atolcalc/releases) has a ready
+build for `x86_64` (most PCs) and `aarch64` (ARM). Download the archive and
+extract it into `~/.local`:
+
+```sh
+tar -xzf atolcalc-*-x86_64-linux.tar.gz -C ~/.local --strip-components=1
+```
+
+The program goes to `~/.local/bin`, which must be in your `PATH`, and atolcalc
+appears in your application launcher. It needs a Wayland session,
+`fontconfig` and `libxkbcommon`, which almost every desktop already has.
+
+To uninstall:
+
+```sh
+rm ~/.local/bin/atolcalc ~/.local/share/applications/atolcalc.desktop
+rm ~/.local/share/icons/hicolor/*/apps/atolcalc.*
+rm ~/.local/share/metainfo/io.github.leonardorothh.atolcalc.metainfo.xml
+rm -r ~/.local/share/licenses/atolcalc ~/.local/share/doc/atolcalc
+```
+
+### Build from source
+
+You need:
 
 - Rust, stable, version 1.89 or newer ([rustup](https://rustup.rs)).
 - The development files of `fontconfig` and `libxkbcommon`, and `pkg-config`.
@@ -70,11 +95,11 @@ mkdir -p ~/.local/share/icons && cp -r data/icons/hicolor ~/.local/share/icons/
 
 To run it without installing: `cargo run --release -p atolcalc`.
 
-### Update
+#### Update
 
 From the cloned folder: `git pull`, then `cargo install --path app` again.
 
-### Uninstall
+#### Uninstall
 
 ```sh
 cargo uninstall atolcalc

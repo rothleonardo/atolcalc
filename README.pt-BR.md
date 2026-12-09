@@ -40,7 +40,32 @@ traduzidos e a vírgula é o separador decimal.
 
 ## Instalação
 
-O atolcalc é compilado a partir do código-fonte. Você precisa de:
+### Baixar um release
+
+Cada [release](https://github.com/leonardorothh/atolcalc/releases) traz uma
+versão pronta para `x86_64` (a maioria dos PCs) e `aarch64` (ARM). Baixe o
+arquivo e extraia em `~/.local`:
+
+```sh
+tar -xzf atolcalc-*-x86_64-linux.tar.gz -C ~/.local --strip-components=1
+```
+
+O programa vai para `~/.local/bin`, que precisa estar no seu `PATH`, e o
+atolcalc aparece no lançador de aplicativos. Ele precisa de uma sessão
+Wayland, do `fontconfig` e do `libxkbcommon`, que quase todo desktop já tem.
+
+Para desinstalar:
+
+```sh
+rm ~/.local/bin/atolcalc ~/.local/share/applications/atolcalc.desktop
+rm ~/.local/share/icons/hicolor/*/apps/atolcalc.*
+rm ~/.local/share/metainfo/io.github.leonardorothh.atolcalc.metainfo.xml
+rm -r ~/.local/share/licenses/atolcalc ~/.local/share/doc/atolcalc
+```
+
+### Compilar do código-fonte
+
+Você precisa de:
 
 - Rust estável, versão 1.89 ou mais nova ([rustup](https://rustup.rs)).
 - Os arquivos de desenvolvimento do `fontconfig` e do `libxkbcommon`, e o
@@ -72,11 +97,11 @@ seu `PATH`. Os dois últimos comandos põem o atolcalc e o ícone no lançador d
 
 Para rodar sem instalar: `cargo run --release -p atolcalc`.
 
-### Atualizar
+#### Atualizar
 
 Na pasta clonada: `git pull` e de novo `cargo install --path app`.
 
-### Desinstalar
+#### Desinstalar
 
 ```sh
 cargo uninstall atolcalc

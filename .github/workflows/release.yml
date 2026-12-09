@@ -1,0 +1,96 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 builds atolcalc for Linux and publishes a
+# GitHub release with one archive per architecture.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          # The oldest supported Ubuntu sets the oldest glibc the binary needs.
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches the crate version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' app/Cargo.toml | head -n1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match app/Cargo.toml version $version" >&2
+            exit 1
+          fi
+
+      - run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev
+      - run: rustup update stable && rustup default stable
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked -p atolcalc
+
+      # The archive follows the layout of a prefix such as ~/.local or /usr,
+      # so it can be extracted straight into one.
+      - name: Package
+        run: |
+          name=atolcalc-${GITHUB_REF_NAME#v}-${{ matrix.arch }}-linux
+          root=dist/$name
+          install -Dm755 target/release/atolcalc "$root/bin/atolcalc"
+          install -Dm644 data/atolcalc.desktop "$root/share/applications/atolcalc.desktop"
+          install -Dm644 data/io.github.leonardorothh.atolcalc.metainfo.xml \
+            "$root/share/metainfo/io.github.leonardorothh.atolcalc.metainfo.xml"
+          mkdir -p "$root/share/icons"
+          cp -r data/icons/hicolor "$root/share/icons/"
+          install -Dm644 LICENSE "$root/share/licenses/atolcalc/LICENSE"
+          install -Dm644 README.md "$root/share/doc/atolcalc/README.md"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atolcalc-${{ matrix.arch }}
+          path: dist/*.tar.gz*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          cat > notes.md <<EOF
+          ## Install
+
+          Download the archive for your machine (\`x86_64\` for most PCs, \`aarch64\` for ARM),
+          then extract it into \`~/.local\`:
+
+          \`\`\`sh
+          tar -xzf atolcalc-$version-x86_64-linux.tar.gz -C ~/.local --strip-components=1
+          \`\`\`
+
+          The program goes to \`~/.local/bin\`, which must be in your \`PATH\`, and atolcalc
+          appears in your application launcher. It needs a Wayland session, \`fontconfig\` and
+          \`libxkbcommon\`, which almost every desktop already has.
+
+          To uninstall, see the README.
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "atolcalc $version" \
+            --notes-file notes.md \
+            --generate-notes
