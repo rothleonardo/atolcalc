@@ -31,6 +31,8 @@ The project is a Cargo workspace with two crates:
 | `app/ui/` | the interface in `.slint` files, compiled by `app/build.rs` |
 | `app/lang/pt/LC_MESSAGES/atolcalc.po` | the Portuguese translation, bundled into the binary |
 | `data/atolcalc.desktop` | the launcher entry |
+| `data/io.github.leonardorothh.atolcalc.metainfo.xml` | the AppStream metadata for software centers; check it with `appstreamcli validate` |
+| `data/icons/hicolor/` | the app icon; the PNG files are exported from `scalable/apps/atolcalc.svg` with `rsvg-convert` |
 | `assets/screenshots/` | the README images, made by a test (see below) |
 
 ### `core`

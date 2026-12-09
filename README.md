@@ -62,10 +62,11 @@ git clone https://github.com/leonardorothh/atolcalc.git
 cd atolcalc
 cargo install --path app
 install -Dm644 data/atolcalc.desktop ~/.local/share/applications/atolcalc.desktop
+mkdir -p ~/.local/share/icons && cp -r data/icons/hicolor ~/.local/share/icons/
 ```
 
 `cargo install` puts the program in `~/.cargo/bin`, which must be in your
-`PATH`. The second command adds atolcalc to your application launcher.
+`PATH`. The last two commands add atolcalc and its icon to your application launcher.
 
 To run it without installing: `cargo run --release -p atolcalc`.
 
@@ -78,6 +79,7 @@ From the cloned folder: `git pull`, then `cargo install --path app` again.
 ```sh
 cargo uninstall atolcalc
 rm ~/.local/share/applications/atolcalc.desktop
+rm ~/.local/share/icons/hicolor/*/apps/atolcalc.*
 # Optional: your history, saved rates and settings.
 rm -r ~/.local/share/atolcalc ~/.config/atolcalc
 ```

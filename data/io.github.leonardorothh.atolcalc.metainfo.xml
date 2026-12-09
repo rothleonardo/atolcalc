@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.leonardorothh.atolcalc</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>atolcalc</name>
+  <summary>Lightweight scientific calculator</summary>
+  <summary xml:lang="pt_BR">Calculadora científica leve</summary>
+
+  <developer id="io.github.leonardorothh">
+    <name>Leonardo Roth</name>
+  </developer>
+
+  <description>
+    <p>
+      A fast scientific calculator for Wayland, written in Rust with Slint.
+      Numbers carry 256 bits, about 77 digits, so 0.1 + 0.2 is 0.3 and 1/3*3 is 1.
+      The result appears below the expression on each key press.
+    </p>
+    <p xml:lang="pt_BR">
+      Uma calculadora científica rápida para Wayland, escrita em Rust com Slint.
+      Os números têm 256 bits, cerca de 77 dígitos, então 0.1 + 0.2 dá 0.3 e 1/3*3 dá 1.
+      O resultado aparece abaixo da expressão a cada tecla.
+    </p>
+    <ul>
+      <li>Trigonometry in degrees, radians or gradians; logarithms, roots, factorials and physical constants</li>
+      <li xml:lang="pt_BR">Trigonometria em graus, radianos ou grados; logaritmos, raízes, fatoriais e constantes físicas</li>
+      <li>Variables, ans and memory</li>
+      <li xml:lang="pt_BR">Variáveis, ans e memória</li>
+      <li>Programmer mode: HEX, DEC, OCT and BIN side by side, words of 8 to 64 bits and bitwise operators</li>
+      <li xml:lang="pt_BR">Modo programador: HEX, DEC, OCT e BIN lado a lado, palavras de 8 a 64 bits e operadores bit a bit</li>
+      <li>Converter with 12 unit categories and currencies at European Central Bank rates</li>
+      <li xml:lang="pt_BR">Conversor com 12 categorias de unidades e moedas pelas cotações do Banco Central Europeu</li>
+      <li>History that survives restarts, light and dark themes, and a full keyboard workflow</li>
+      <li xml:lang="pt_BR">Histórico que sobrevive ao reinício, temas claro e escuro e uso completo pelo teclado</li>
+    </ul>
+    <p>
+      The only network access is the download of exchange rates for the currency converter.
+    </p>
+    <p xml:lang="pt_BR">
+      O único acesso à rede é o download das cotações para o conversor de moedas.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">atolcalc.desktop</launchable>
+  <provides>
+    <binary>atolcalc</binary>
+  </provides>
+
+  <url type="homepage">https://github.com/leonardorothh/atolcalc</url>
+  <url type="bugtracker">https://github.com/leonardorothh/atolcalc/issues</url>
+  <url type="vcs-browser">https://github.com/leonardorothh/atolcalc</url>
+  <url type="contribute">https://github.com/leonardorothh/atolcalc/blob/main/CONTRIBUTING.md</url>
+
+  <categories>
+    <category>Utility</category>
+    <category>Calculator</category>
+  </categories>
+
+  <keywords>
+    <keyword>calculator</keyword>
+    <keyword>math</keyword>
+    <keyword>scientific</keyword>
+    <keyword>programmer</keyword>
+    <keyword>hexadecimal</keyword>
+    <keyword>binary</keyword>
+    <keyword>unit converter</keyword>
+    <keyword>currency</keyword>
+    <keyword xml:lang="pt_BR">calculadora</keyword>
+    <keyword xml:lang="pt_BR">matemática</keyword>
+    <keyword xml:lang="pt_BR">conversor</keyword>
+    <keyword xml:lang="pt_BR">moeda</keyword>
+  </keywords>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>The calculator showing a result while typing</caption>
+      <image>https://raw.githubusercontent.com/leonardorothh/atolcalc/v0.1.0/assets/screenshots/calculator.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Scientific functions</caption>
+      <image>https://raw.githubusercontent.com/leonardorothh/atolcalc/v0.1.0/assets/screenshots/scientific.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Programmer mode with HEX, DEC, OCT and BIN</caption>
+      <image>https://raw.githubusercontent.com/leonardorothh/atolcalc/v0.1.0/assets/screenshots/programmer.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Unit and currency converter</caption>
+      <image>https://raw.githubusercontent.com/leonardorothh/atolcalc/v0.1.0/assets/screenshots/converter.png</image>
+    </screenshot>
+  </screenshots>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#ffd9c9</color>
+    <color type="primary" scheme_preference="dark">#1a1614</color>
+  </branding>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.1.0" date="2026-12-09">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

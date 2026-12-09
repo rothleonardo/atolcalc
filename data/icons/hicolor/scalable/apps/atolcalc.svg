@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- atolcalc app icon: the Atol orbit around an equals sign, on the Atol icon tile. -->
+  <defs>
+    <clipPath id="gap"><rect x="-150" y="0" width="300" height="300"/></clipPath>
+    <clipPath id="front"><rect x="-300" y="0" width="600" height="300"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#1a1614"/>
+  <g transform="translate(0 -26)">
+    <g transform="translate(256 330) rotate(-15)" fill="none" stroke="#ff8a5b">
+      <ellipse rx="192" ry="56" stroke-width="26"/>
+    </g>
+    <g fill="#ff8a5b" stroke="#1a1614" stroke-width="28" paint-order="stroke">
+      <rect x="146" y="148" width="220" height="70" rx="20"/>
+      <rect x="146" y="248" width="220" height="70" rx="20"/>
+    </g>
+    <g transform="translate(256 330) rotate(-15)" fill="none">
+      <ellipse rx="192" ry="56" stroke="#1a1614" stroke-width="54" clip-path="url(#gap)"/>
+      <ellipse rx="192" ry="56" stroke="#ff8a5b" stroke-width="26" clip-path="url(#front)"/>
+    </g>
+  </g>
+</svg>
