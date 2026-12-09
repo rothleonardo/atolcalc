@@ -45,8 +45,8 @@ jobs:
           root=dist/$name
           install -Dm755 target/release/atolcalc "$root/bin/atolcalc"
           install -Dm644 data/atolcalc.desktop "$root/share/applications/atolcalc.desktop"
-          install -Dm644 data/io.github.leonardorothh.atolcalc.metainfo.xml \
-            "$root/share/metainfo/io.github.leonardorothh.atolcalc.metainfo.xml"
+          install -Dm644 data/io.github.rothleonardo.atolcalc.metainfo.xml \
+            "$root/share/metainfo/io.github.rothleonardo.atolcalc.metainfo.xml"
           mkdir -p "$root/share/icons"
           cp -r data/icons/hicolor "$root/share/icons/"
           install -Dm644 LICENSE "$root/share/licenses/atolcalc/LICENSE"

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.leonardorothh.atolcalc</id>
+  <id>io.github.rothleonardo.atolcalc</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
 
@@ -8,7 +8,7 @@
   <summary>Lightweight scientific calculator</summary>
   <summary xml:lang="pt_BR">Calculadora científica leve</summary>
 
-  <developer id="io.github.leonardorothh">
+  <developer id="io.github.rothleonardo">
     <name>Leonardo Roth</name>
   </developer>
 
@@ -48,10 +48,10 @@
     <binary>atolcalc</binary>
   </provides>
 
-  <url type="homepage">https://github.com/leonardorothh/atolcalc</url>
-  <url type="bugtracker">https://github.com/leonardorothh/atolcalc/issues</url>
-  <url type="vcs-browser">https://github.com/leonardorothh/atolcalc</url>
-  <url type="contribute">https://github.com/leonardorothh/atolcalc/blob/main/CONTRIBUTING.md</url>
+  <url type="homepage">https://github.com/rothleonardo/atolcalc</url>
+  <url type="bugtracker">https://github.com/rothleonardo/atolcalc/issues</url>
+  <url type="vcs-browser">https://github.com/rothleonardo/atolcalc</url>
+  <url type="contribute">https://github.com/rothleonardo/atolcalc/blob/main/CONTRIBUTING.md</url>
 
   <categories>
     <category>Utility</category>
@@ -76,19 +76,19 @@
   <screenshots>
     <screenshot type="default">
       <caption>The calculator showing a result while typing</caption>
-      <image>https://raw.githubusercontent.com/leonardorothh/atolcalc/v0.1.0/assets/screenshots/calculator.png</image>
+      <image>https://raw.githubusercontent.com/rothleonardo/atolcalc/v0.1.0/assets/screenshots/calculator.png</image>
     </screenshot>
     <screenshot>
       <caption>Scientific functions</caption>
-      <image>https://raw.githubusercontent.com/leonardorothh/atolcalc/v0.1.0/assets/screenshots/scientific.png</image>
+      <image>https://raw.githubusercontent.com/rothleonardo/atolcalc/v0.1.0/assets/screenshots/scientific.png</image>
     </screenshot>
     <screenshot>
       <caption>Programmer mode with HEX, DEC, OCT and BIN</caption>
-      <image>https://raw.githubusercontent.com/leonardorothh/atolcalc/v0.1.0/assets/screenshots/programmer.png</image>
+      <image>https://raw.githubusercontent.com/rothleonardo/atolcalc/v0.1.0/assets/screenshots/programmer.png</image>
     </screenshot>
     <screenshot>
       <caption>Unit and currency converter</caption>
-      <image>https://raw.githubusercontent.com/leonardorothh/atolcalc/v0.1.0/assets/screenshots/converter.png</image>
+      <image>https://raw.githubusercontent.com/rothleonardo/atolcalc/v0.1.0/assets/screenshots/converter.png</image>
     </screenshot>
   </screenshots>
 

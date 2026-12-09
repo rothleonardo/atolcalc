@@ -41,7 +41,7 @@ Wayland compositor and needs nothing from GNOME, KDE or Atol.
 
 ### Download a release
 
-Each [release](https://github.com/leonardorothh/atolcalc/releases) has a ready
+Each [release](https://github.com/rothleonardo/atolcalc/releases) has a ready
 build for `x86_64` (most PCs) and `aarch64` (ARM). Download the archive and
 extract it into `~/.local`:
 
@@ -58,7 +58,7 @@ To uninstall:
 ```sh
 rm ~/.local/bin/atolcalc ~/.local/share/applications/atolcalc.desktop
 rm ~/.local/share/icons/hicolor/*/apps/atolcalc.*
-rm ~/.local/share/metainfo/io.github.leonardorothh.atolcalc.metainfo.xml
+rm ~/.local/share/metainfo/io.github.rothleonardo.atolcalc.metainfo.xml
 rm -r ~/.local/share/licenses/atolcalc ~/.local/share/doc/atolcalc
 ```
 
@@ -83,7 +83,7 @@ may be older than 1.89.
 Then build and install:
 
 ```sh
-git clone https://github.com/leonardorothh/atolcalc.git
+git clone https://github.com/rothleonardo/atolcalc.git
 cd atolcalc
 cargo install --path app
 install -Dm644 data/atolcalc.desktop ~/.local/share/applications/atolcalc.desktop

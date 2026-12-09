@@ -42,7 +42,7 @@ traduzidos e a vírgula é o separador decimal.
 
 ### Baixar um release
 
-Cada [release](https://github.com/leonardorothh/atolcalc/releases) traz uma
+Cada [release](https://github.com/rothleonardo/atolcalc/releases) traz uma
 versão pronta para `x86_64` (a maioria dos PCs) e `aarch64` (ARM). Baixe o
 arquivo e extraia em `~/.local`:
 
@@ -59,7 +59,7 @@ Para desinstalar:
 ```sh
 rm ~/.local/bin/atolcalc ~/.local/share/applications/atolcalc.desktop
 rm ~/.local/share/icons/hicolor/*/apps/atolcalc.*
-rm ~/.local/share/metainfo/io.github.leonardorothh.atolcalc.metainfo.xml
+rm ~/.local/share/metainfo/io.github.rothleonardo.atolcalc.metainfo.xml
 rm -r ~/.local/share/licenses/atolcalc ~/.local/share/doc/atolcalc
 ```
 
@@ -85,7 +85,7 @@ mais antigo que o 1.89.
 Depois compile e instale:
 
 ```sh
-git clone https://github.com/leonardorothh/atolcalc.git
+git clone https://github.com/rothleonardo/atolcalc.git
 cd atolcalc
 cargo install --path app
 install -Dm644 data/atolcalc.desktop ~/.local/share/applications/atolcalc.desktop
