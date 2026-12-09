@@ -34,6 +34,8 @@ The project is a Cargo workspace with two crates:
 | `data/io.github.rothleonardo.atolcalc.metainfo.xml` | the AppStream metadata for software centers; check it with `appstreamcli validate` |
 | `data/icons/hicolor/` | the app icon; the PNG files are exported from `scalable/apps/atolcalc.svg` with `rsvg-convert` |
 | `assets/screenshots/` | the README images, made by a test (see below) |
+| `install.sh` | the installer that the README's `curl` command runs; each release carries a copy |
+| `.github/workflows/release.yml` | builds and publishes a release when a `v*` tag is pushed; the tag must match the version in `app/Cargo.toml` |
 
 ### `core`
 

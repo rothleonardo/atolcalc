@@ -41,26 +41,32 @@ Wayland compositor and needs nothing from GNOME, KDE or Atol.
 
 ### Download a release
 
-Each [release](https://github.com/rothleonardo/atolcalc/releases) has a ready
-build for `x86_64` (most PCs) and `aarch64` (ARM). Download the archive and
-extract it into `~/.local`:
+Run this in a terminal:
 
 ```sh
-tar -xzf atolcalc-*-x86_64-linux.tar.gz -C ~/.local --strip-components=1
+curl -fsSL https://github.com/rothleonardo/atolcalc/releases/latest/download/install.sh | sh
 ```
 
-The program goes to `~/.local/bin`, which must be in your `PATH`, and atolcalc
-appears in your application launcher. It needs a Wayland session,
-`fontconfig` and `libxkbcommon`, which almost every desktop already has.
+The script picks the build for your machine (`x86_64` or `aarch64`), checks
+its SHA-256 sum and installs it in `~/.local`. atolcalc then appears in your
+application launcher. It needs a Wayland session, `fontconfig` and
+`libxkbcommon`, which almost every desktop already has. Run the same command
+again to update.
 
-To uninstall:
+To uninstall (your history and settings are kept):
 
 ```sh
-rm ~/.local/bin/atolcalc ~/.local/share/applications/atolcalc.desktop
-rm ~/.local/share/icons/hicolor/*/apps/atolcalc.*
-rm ~/.local/share/metainfo/io.github.rothleonardo.atolcalc.metainfo.xml
-rm -r ~/.local/share/licenses/atolcalc ~/.local/share/doc/atolcalc
+curl -fsSL https://github.com/rothleonardo/atolcalc/releases/latest/download/install.sh | sh -s -- --uninstall
 ```
+
+To read the script before running it, open
+[install.sh](install.sh). Two variables change what it does:
+`ATOLCALC_VERSION=0.1.0` installs that release, and `ATOLCALC_PREFIX=/some/dir`
+installs somewhere other than `~/.local`.
+
+Each [release](https://github.com/rothleonardo/atolcalc/releases) also has the
+archives, which can be extracted by hand into a prefix such as `~/.local`
+with `tar -xzf <archive> -C ~/.local --strip-components=1`.
 
 ### Build from source
 

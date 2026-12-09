@@ -63,6 +63,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -76,20 +78,20 @@ jobs:
           cat > notes.md <<EOF
           ## Install
 
-          Download the archive for your machine (\`x86_64\` for most PCs, \`aarch64\` for ARM),
-          then extract it into \`~/.local\`:
+          Run this in a terminal. It picks the build for your machine, checks it and installs it
+          in \`~/.local\`:
 
           \`\`\`sh
-          tar -xzf atolcalc-$version-x86_64-linux.tar.gz -C ~/.local --strip-components=1
+          curl -fsSL https://github.com/$GITHUB_REPOSITORY/releases/latest/download/install.sh | sh
           \`\`\`
 
-          The program goes to \`~/.local/bin\`, which must be in your \`PATH\`, and atolcalc
-          appears in your application launcher. It needs a Wayland session, \`fontconfig\` and
-          \`libxkbcommon\`, which almost every desktop already has.
+          To uninstall, run the same command with \`sh -s -- --uninstall\` at the end.
 
-          To uninstall, see the README.
+          You can also extract an archive by hand: \`x86_64\` is for most PCs, \`aarch64\` for ARM
+          (run \`uname -m\` to see yours). atolcalc needs a Wayland session, \`fontconfig\` and
+          \`libxkbcommon\`, which almost every desktop already has.
           EOF
-          gh release create "$GITHUB_REF_NAME" dist/* \
+          gh release create "$GITHUB_REF_NAME" dist/* install.sh \
             --repo "$GITHUB_REPOSITORY" \
             --title "atolcalc $version" \
             --notes-file notes.md \

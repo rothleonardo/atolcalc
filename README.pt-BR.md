@@ -42,26 +42,31 @@ traduzidos e a vírgula é o separador decimal.
 
 ### Baixar um release
 
-Cada [release](https://github.com/rothleonardo/atolcalc/releases) traz uma
-versão pronta para `x86_64` (a maioria dos PCs) e `aarch64` (ARM). Baixe o
-arquivo e extraia em `~/.local`:
+Rode no terminal:
 
 ```sh
-tar -xzf atolcalc-*-x86_64-linux.tar.gz -C ~/.local --strip-components=1
+curl -fsSL https://github.com/rothleonardo/atolcalc/releases/latest/download/install.sh | sh
 ```
 
-O programa vai para `~/.local/bin`, que precisa estar no seu `PATH`, e o
-atolcalc aparece no lançador de aplicativos. Ele precisa de uma sessão
-Wayland, do `fontconfig` e do `libxkbcommon`, que quase todo desktop já tem.
+O script escolhe a versão da sua máquina (`x86_64` ou `aarch64`), confere a
+soma SHA-256 e instala em `~/.local`. Depois o atolcalc aparece no lançador
+de aplicativos. Ele precisa de uma sessão Wayland, do `fontconfig` e do
+`libxkbcommon`, que quase todo desktop já tem. Para atualizar, rode o mesmo
+comando de novo.
 
-Para desinstalar:
+Para desinstalar (histórico e configurações são mantidos):
 
 ```sh
-rm ~/.local/bin/atolcalc ~/.local/share/applications/atolcalc.desktop
-rm ~/.local/share/icons/hicolor/*/apps/atolcalc.*
-rm ~/.local/share/metainfo/io.github.rothleonardo.atolcalc.metainfo.xml
-rm -r ~/.local/share/licenses/atolcalc ~/.local/share/doc/atolcalc
+curl -fsSL https://github.com/rothleonardo/atolcalc/releases/latest/download/install.sh | sh -s -- --uninstall
 ```
+
+Para ler o script antes de rodar, abra o [install.sh](install.sh). Duas
+variáveis mudam o que ele faz: `ATOLCALC_VERSION=0.1.0` instala esse release,
+e `ATOLCALC_PREFIX=/outra/pasta` instala fora de `~/.local`.
+
+Cada [release](https://github.com/rothleonardo/atolcalc/releases) também traz
+os arquivos `.tar.gz`, que podem ser extraídos à mão num prefixo como
+`~/.local` com `tar -xzf <arquivo> -C ~/.local --strip-components=1`.
 
 ### Compilar do código-fonte
 
